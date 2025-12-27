@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Image Editor - Professional Photo Enhancement</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              dark: {
+                50: "#f8fafc",
+                100: "#f1f5f9",
+                200: "#e2e8f0",
+                300: "#cbd5e1",
+                400: "#94a3b8",
+                500: "#64748b",
+                600: "#475569",
+                700: "#334155",
+                800: "#1e293b",
+                900: "#0f172a",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1e293b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+
+      /* Custom range input styling */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-track {
+        background: linear-gradient(to right, #1e40af, #3b82f6);
+        height: 6px;
+        border-radius: 3px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        background: #ffffff;
+        height: 18px;
+        width: 18px;
+        border-radius: 50%;
+        border: 2px solid #3b82f6;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
+        transition: all 0.2s ease;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.7);
+      }
+
+      input[type="range"]::-moz-range-track {
+        background: linear-gradient(to right, #1e40af, #3b82f6);
+        height: 6px;
+        border-radius: 3px;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        background: #ffffff;
+        height: 18px;
+        width: 18px;
+        border-radius: 50%;
+        border: 2px solid #3b82f6;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
+      }
+
+      /* Disabled state */
+      input[type="range"]:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      input[type="range"]:disabled::-webkit-slider-thumb {
+        cursor: not-allowed;
+      }
+
+      /* Glassmorphism effect */
+      .glass {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      /* Image container animation */
+      .image-loaded {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Drag and drop effect */
+      .drag-over {
+        border-color: #3b82f6 !important;
+        background-color: rgba(59, 130, 246, 0.1) !important;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 min-h-screen text-white"
+  >
+    <!-- Header -->
+    <header class="py-8 text-center">
+      <h1
+        class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-400 via-blue-300 to-cyan-300 bg-clip-text text-transparent mb-2"
+      >
+        Advanced Image Editor
+      </h1>
+      <p class="text-dark-400 text-sm md:text-base">
+        Professional photo enhancement tool with real-time filters
+      </p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container mx-auto px-4 pb-12 max-w-7xl">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Image Preview Section -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Upload Area -->
+          <div
+            id="upload-area"
+            class="glass rounded-2xl p-8 border-2 border-dashed border-dark-600 hover:border-blue-500 transition-all duration-300 cursor-pointer"
+          >
+            <input
+              type="file"
+              id="upload"
+              accept="image/*"
+              class="hidden"
+              aria-label="Upload image file"
+            />
+            <label for="upload" class="cursor-pointer block text-center">
+              <div class="flex flex-col items-center justify-center space-y-4">
+                <svg
+                  class="w-16 h-16 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                  ></path>
+                </svg>
+                <div>
+                  <span class="text-lg font-semibold text-blue-300 block"
+                    >Click to upload</span
+                  >
+                  <span class="text-dark-400 text-sm"
+                    >or drag and drop your image here</span
+                  >
+                </div>
+                <div class="text-xs text-dark-500">
+                  PNG, JPG, GIF up to 10MB
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Image Display -->
+          <div id="image-box" class="glass rounded-2xl p-6 hidden">
+            <div
+              class="flex items-center justify-center min-h-[400px] max-h-[600px] overflow-hidden rounded-xl bg-dark-900/50"
+            >
+              <img
+                id="image"
+                class="max-w-full max-h-[580px] object-contain transition-all duration-300"
+                alt="Uploaded image for editing"
+              />
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div
+            id="action-buttons"
+            class="flex flex-wrap gap-4 justify-center hidden"
+          >
+            <button
+              id="download"
+              class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-blue-500/50 transform hover:scale-105 cursor-pointer"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                ></path>
+              </svg>
+              Download Image
+            </button>
+            <button
+              id="reset"
+              class="flex items-center gap-2 px-6 py-3 bg-dark-700 hover:bg-dark-600 rounded-xl font-semibold transition-all duration-300 shadow-lg transform hover:scale-105"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                ></path>
+              </svg>
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="lg:col-span-1">
+          <div class="glass rounded-2xl p-6 sticky top-4">
+            <h2
+              class="text-xl font-bold mb-6 text-blue-300 flex items-center gap-2"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                ></path>
+              </svg>
+              Filters & Adjustments
+            </h2>
+
+            <div class="space-y-6">
+              <!-- Brightness -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label
+                    for="brightness"
+                    class="text-sm font-medium text-dark-300"
+                    >Brightness</label
+                  >
+                  <span
+                    id="brightness-value"
+                    class="text-sm font-bold text-blue-400"
+                    >100%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="brightness"
+                  min="0"
+                  max="200"
+                  value="100"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+
+              <!-- Contrast -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label
+                    for="contrast"
+                    class="text-sm font-medium text-dark-300"
+                    >Contrast</label
+                  >
+                  <span
+                    id="contrast-value"
+                    class="text-sm font-bold text-blue-400"
+                    >100%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="contrast"
+                  min="0"
+                  max="200"
+                  value="100"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+
+              <!-- Saturation -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label
+                    for="saturate"
+                    class="text-sm font-medium text-dark-300"
+                    >Saturation</label
+                  >
+                  <span
+                    id="saturate-value"
+                    class="text-sm font-bold text-blue-400"
+                    >100%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="saturate"
+                  min="0"
+                  max="200"
+                  value="100"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+
+              <!-- Grayscale -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label
+                    for="grayscale"
+                    class="text-sm font-medium text-dark-300"
+                    >Grayscale</label
+                  >
+                  <span
+                    id="grayscale-value"
+                    class="text-sm font-bold text-blue-400"
+                    >0%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="grayscale"
+                  min="0"
+                  max="100"
+                  value="0"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+
+              <!-- Sepia -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label for="sepia" class="text-sm font-medium text-dark-300"
+                    >Sepia</label
+                  >
+                  <span id="sepia-value" class="text-sm font-bold text-blue-400"
+                    >0%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="sepia"
+                  min="0"
+                  max="100"
+                  value="0"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+
+              <!-- Blur -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label for="blur" class="text-sm font-medium text-dark-300"
+                    >Blur</label
+                  >
+                  <span id="blur-value" class="text-sm font-bold text-blue-400"
+                    >0px</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="blur"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  value="0"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+
+              <!-- Hue Rotate -->
+              <div class="filter-control">
+                <div class="flex justify-between items-center mb-2">
+                  <label
+                    for="hue-rotate"
+                    class="text-sm font-medium text-dark-300"
+                    >Hue Rotate</label
+                  >
+                  <span
+                    id="hue-rotate-value"
+                    class="text-sm font-bold text-blue-400"
+                    >0°</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="hue-rotate"
+                  min="0"
+                  max="360"
+                  value="0"
+                  class="w-full"
+                  disabled
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-dark-500 text-sm py-6 space-y-2">
+      <p>Made with <span class="text-red-500">❤</span> using Tailwind CSS</p>
+      <p>
+        Created by
+        <a
+          href="https://abdelrhman-mahmoud.netlify.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-blue-400 hover:text-blue-300 transition-colors duration-200 font-medium"
+          >Abdelrhman Mahmoud</a
+        >
+      </p>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>
